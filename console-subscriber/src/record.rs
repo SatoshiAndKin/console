@@ -82,17 +82,22 @@ impl Recorder {
 fn record_io(file: File, rx: Receiver<Event>) -> io::Result<()> {
     use std::io::{BufWriter, Write};
 
-    fn write<T: Serialize>(mut file: &mut BufWriter<File>, val: &T) -> io::Result<()> {
-        // Clippy throws a false positive here. We can't actually pass the owned `file` to
-        // `to_writer` because we need it again in the line blow.
-        #[allow(clippy::needless_borrows_for_generic_args)]
-        serde_json::to_writer(&mut file, val)?;
-        file.write_all(b"\n")
+    fn write<T: Serialize>(
+        file: &mut BufWriter<File>,
+        buffer: &mut Vec<u8>,
+        val: &T,
+    ) -> io::Result<()> {
+        buffer.clear();
+        sonic_rs::to_writer(&mut *buffer, val)?;
+        buffer.push(b'\n');
+        file.write_all(buffer)
     }
 
     let mut file = BufWriter::new(file);
+    let mut buffer = Vec::new();
     write(
         &mut file,
+        &mut buffer,
         &Header {
             v: DATA_FORMAT_VERSION,
         },
@@ -101,11 +106,11 @@ fn record_io(file: File, rx: Receiver<Event>) -> io::Result<()> {
     // wait to receive an event...
     while let Ok(event) = rx.recv() {
         // TODO: what to do if file error?
-        write(&mut file, &event)?;
+        write(&mut file, &mut buffer, &event)?;
 
         // drain any additional events that are ready now
         while let Ok(event) = rx.try_recv() {
-            write(&mut file, &event)?;
+            write(&mut file, &mut buffer, &event)?;
         }
 
         file.flush()?;
