@@ -311,8 +311,7 @@ fn validate_expected_tasks(
 ) -> Result<(), TestFailure> {
     let failures: Vec<_> = expected_tasks
         .iter()
-        .map(|expected| validate_expected_task(expected, &actual_tasks))
-        .filter_map(Result::err)
+        .filter_map(|expected| validate_expected_task(expected, &actual_tasks).err())
         .collect();
 
     if failures.is_empty() {
