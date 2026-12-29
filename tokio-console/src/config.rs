@@ -951,7 +951,7 @@ pub fn gen_completion(install: bool, shell: Shell) -> color_eyre::Result<()> {
         color_eyre::eyre::bail!(
             "Automatically installing completion scripts is not currently supported on {}",
             shell
-        )
+        );
     } else {
         Box::new(std::io::stdout())
     };
