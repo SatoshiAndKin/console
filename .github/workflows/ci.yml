@@ -1,6 +1,6 @@
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "release/console-subscriber-0.5.0"]
   pull_request:
 
 name: CI
@@ -26,7 +26,7 @@ env:
   # Don't emit giant backtraces in the CI logs.
   RUST_BACKTRACE: short
   # Pin a nightly version for minimal versions
-  rust_nightly: nightly-2024-05-05
+  rust_nightly: nightly-2026-12-22
 
 jobs:
   check:
@@ -81,6 +81,10 @@ jobs:
           - rust: 1.74.0
             os: ubuntu-latest
             extraFeatures: vsock
+            packages: "-p console-api -p console-subscriber"
+          - rust: 1.88.0
+            os: ubuntu-latest
+            extraFeatures: vsock
           # Try to build on the latest nightly. This job is allowed to fail, but
           # it's useful to help catch bugs in upcoming Rust versions.
           - rust: nightly
@@ -102,7 +106,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run cargo test
-        run: cargo test --workspace --locked --features "transport,grpc-web,${{ matrix.extraFeatures }}"
+        run: cargo test ${{ matrix.packages || '--workspace' }} --locked --features "transport,grpc-web,${{ matrix.extraFeatures }}"
 
   lints:
     name: Lints

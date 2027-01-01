@@ -47,12 +47,12 @@ fn wakes() {
 
 #[test]
 #[should_panic(expected = "Test failed: Task validation failed:
- - Task { name=console-test::main }: expected `wakes` to be 5, but actual was 1
+ - Task { name=console-test::main }: expected `wakes` to be 5, but actual was 0
 ")]
 fn fail_wakes() {
     let expected_task = ExpectedTask::default().match_default_name().expect_wakes(5);
 
-    let future = async { yield_to_runtime().await };
+    let future = future::ready(());
 
     assert_task(expected_task, future);
 }
