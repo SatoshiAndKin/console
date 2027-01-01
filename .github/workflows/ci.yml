@@ -26,7 +26,7 @@ env:
   # Don't emit giant backtraces in the CI logs.
   RUST_BACKTRACE: short
   # Pin a nightly version for minimal versions
-  rust_nightly: nightly-2024-05-05
+  rust_nightly: nightly-2026-12-22
 
 jobs:
   check:
